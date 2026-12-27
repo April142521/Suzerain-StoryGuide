@@ -4,10 +4,11 @@ using System.Collections.Generic;
 namespace SuzerainStoryGuide.Core;
 
 /// <summary>
-/// 「智能数值与腐败感知层」 (v1.1.0)
-/// Evaluates non-curated choices for meaningful stat swings (Budget, Economy, Public Opinion,
-/// Election Votes, Bludish Opinion, Democratic, Unrest, Rizia Authority/Budget/Energy/Houses/Diplomacy)
-/// and returns a compact, spoiler-free [利好] / [权衡] / [扣分] badge without spamming trivial +1 RP lines.
+/// 「智能数值与腐败感知层」 (v1.1.1)
+/// Supports 3 live-switchable modes in F6:
+/// - Level 2 (Default: 全部加减点): catches EVERY +1/-1 on tracked core metrics (e.g. [利好·莫妮卡+1])
+/// - Level 1 (仅大额增减): only catches >= 2.5 weighted swings
+/// - Level 0 (关闭): core storyline & corruption rules only
 /// </summary>
 internal static class SmartStatAdvisor
 {
@@ -16,7 +17,7 @@ internal static class SmartStatAdvisor
         public readonly string Var;
         public readonly string Label;
         public readonly float Weight;
-        public readonly bool Inverted; // true => lower is better (e.g. Unrest, Suspicion)
+        public readonly bool Inverted;
 
         public MetricSpec(string varName, string label, float weight, bool inverted = false)
         {
@@ -30,14 +31,12 @@ internal static class SmartStatAdvisor
     private readonly struct ImpactItem
     {
         public readonly string Text;
-        public readonly float Score; // always positive magnitude
-        public readonly bool IsPositive;
+        public readonly float Score;
 
-        public ImpactItem(string text, float score, bool isPositive)
+        public ImpactItem(string text, float score)
         {
             Text = text;
             Score = score;
-            IsPositive = isPositive;
         }
     }
 
@@ -48,6 +47,7 @@ internal static class SmartStatAdvisor
         new MetricSpec("BaseGame.Election_Ending_Vote", "选票", 3.0f),
         new MetricSpec("BaseGame.Country_Unrest", "动荡", 2.5f, inverted: true),
         new MetricSpec("BaseGame.LeakedScandals_Severity", "丑闻", 3.0f, inverted: true),
+        new MetricSpec("BaseGame.Pandemic_Severity", "疫情", 2.5f, inverted: true),
         new MetricSpec("BaseGame.Public_Opinion", "民意", 1.5f),
         new MetricSpec("BaseGame.Bludish_Opinion", "布尔德", 1.5f),
         new MetricSpec("BaseGame.Democratic", "民主", 1.25f),
@@ -55,6 +55,11 @@ internal static class SmartStatAdvisor
         new MetricSpec("BaseGame.Relations_Monica_Opinion", "莫妮卡", 1.5f),
         new MetricSpec("BaseGame.Relations_Franc_Opinion", "弗兰克", 1.5f),
         new MetricSpec("BaseGame.Relations_Lucian_Opinion", "卢西安", 1.5f),
+        new MetricSpec("BaseGame.AgnoliaTradeDeal_Negotiation", "阿格诺利亚谈判", 2.0f),
+        new MetricSpec("BaseGame.TradeDeal_Negotiation_Lespia", "莱斯皮亚谈判", 2.0f),
+        new MetricSpec("BaseGame.Healthcare", "医疗", 1.5f),
+        new MetricSpec("BaseGame.Education", "教育", 1.5f),
+        new MetricSpec("BaseGame.RuralDevelopment_Interest", "农村发展", 1.25f),
         new MetricSpec("BaseGame.Faction_PFJP", "改革派", 1.0f),
         new MetricSpec("BaseGame.Faction_Reformists", "党内改革派", 1.0f),
     };
@@ -68,10 +73,14 @@ internal static class SmartStatAdvisor
         new MetricSpec("RiziaDLC.Country_EconomicGrowth", "经济", 2.5f),
         new MetricSpec("RiziaDLC.Titus_Suspicion", "提图斯疑心", 2.5f, inverted: true),
         new MetricSpec("RiziaDLC.Iza_AntiMonarchism", "反君主情绪", 2.5f, inverted: true),
+        new MetricSpec("RiziaDLC.Reform_Suspicion", "贵族疑心", 2.0f, inverted: true),
+        new MetricSpec("RiziaDLC.Country_DrugTrade", "毒品问题", 2.0f, inverted: true),
         new MetricSpec("RiziaDLC.Diplomacy_Pales_NegotiatingPower", "帕雷外交", 2.0f),
         new MetricSpec("RiziaDLC.Diplomacy_Wehlen_NegotiatingPower", "韦伦外交", 2.0f),
         new MetricSpec("RiziaDLC.Diplomacy_Morella_NegotiatingPower", "莫雷拉外交", 2.0f),
         new MetricSpec("RiziaDLC.Diplomacy_Derdia_NegotiatingPower", "德迪亚外交", 2.0f),
+        new MetricSpec("RiziaDLC.Diplomacy_Sordland_NegotiatingPower", "索德兰外交", 1.5f),
+        new MetricSpec("RiziaDLC.Diplomacy_Rumburg_NegotiatingPower", "伦堡外交", 1.25f),
         new MetricSpec("RiziaDLC.Zille_ReferendumPower", "齐勒势力", 2.0f),
         new MetricSpec("RiziaDLC.Country_PublicOpinion", "民意", 1.5f),
         new MetricSpec("RiziaDLC.Country_HouseToras", "托拉斯", 1.5f),
@@ -80,6 +89,15 @@ internal static class SmartStatAdvisor
         new MetricSpec("RiziaDLC.Relations_Vina", "维娜", 1.5f),
         new MetricSpec("RiziaDLC.Relations_Hugo", "雨果", 1.25f),
         new MetricSpec("RiziaDLC.Relations_Titus", "提图斯", 1.5f),
+        new MetricSpec("RiziaDLC.Relations_Pabel", "帕贝尔", 1.25f),
+        new MetricSpec("RiziaDLC.Relations_Lucita_Romance", "露西塔", 1.25f),
+        new MetricSpec("RiziaDLC.Country_GlobalPerception", "国际形象", 1.25f),
+        new MetricSpec("RiziaDLC.Country_HumanRights", "人权", 1.25f),
+        new MetricSpec("RiziaDLC.Country_Tourism", "旅游", 1.25f),
+        new MetricSpec("RiziaDLC.Country_Military_PowerProjection", "军力投射", 1.5f),
+        new MetricSpec("RiziaDLC.Country_GolcondistOpinion", "戈尔康德派", 1.0f),
+        new MetricSpec("RiziaDLC.Country_WruhecistOpinion", "乌鲁赫派", 1.0f),
+        new MetricSpec("RiziaDLC.Country_DastnuristOpinion", "达斯特努派", 1.0f),
     };
 
     internal static GuideVerdict Evaluate(ActiveCampaign camp, ChoiceScanResult scan)
@@ -102,12 +120,11 @@ internal static class SmartStatAdvisor
             float mag = Math.Abs(delta) * m.Weight;
             string tag = FormatTag(m.Label, delta, m.Inverted);
 
-            impacts.Add(new ImpactItem(tag, mag, isGood));
+            impacts.Add(new ImpactItem(tag, mag));
             if (isGood) posWeight += mag;
             else negWeight += mag;
         }
 
-        // Grouped prefix metrics (Reform vote counts in Sordland, per-turn modifiers in Rizia)
         if (camp == ActiveCampaign.Sordland)
         {
             int voteSum = SumPrefixDelta(scan, "BaseGame.Reform_VoteCount_");
@@ -115,7 +132,7 @@ internal static class SmartStatAdvisor
             {
                 bool isGood = voteSum > 0;
                 float mag = Math.Abs(voteSum) * 2.0f;
-                impacts.Add(new ImpactItem(FormatTag("修宪票", voteSum, false), mag, isGood));
+                impacts.Add(new ImpactItem(FormatTag("修宪票", voteSum, false), mag));
                 if (isGood) posWeight += mag;
                 else negWeight += mag;
             }
@@ -129,14 +146,10 @@ internal static class SmartStatAdvisor
 
         if (impacts.Count == 0) return GuideVerdict.None;
 
-        // Clean anti-spam threshold: ignore minor single +-1 RP mood tweaks
-        bool strongPos = posWeight >= 2.5f;
-        bool strongNeg = negWeight >= 2.5f;
-        bool tradeoff = posWeight >= 2.0f && negWeight >= 2.0f;
+        // Classify into Major (level 1, >=2.5) vs Minor (level 2, any +1/-1 >= 1.0)
+        bool isMajor = posWeight >= 2.5f || negWeight >= 2.5f || (posWeight >= 2.0f && negWeight >= 2.0f);
+        byte hintLevel = isMajor ? (byte)1 : (byte)2;
 
-        if (!strongPos && !strongNeg && !tradeoff) return GuideVerdict.None;
-
-        // Sort impacts by magnitude descending so the most important 2-3 stats appear first
         impacts.Sort((a, b) => b.Score.CompareTo(a.Score));
 
         var tags = new List<string>(3);
@@ -147,11 +160,14 @@ internal static class SmartStatAdvisor
         }
         string summary = string.Join(" / ", tags);
 
-        if (tradeoff && posWeight < negWeight * 2.2f && negWeight < posWeight * 2.2f)
-            return GuideVerdict.StatMix(summary);
+        bool tradeoff = posWeight >= 1.0f && negWeight >= 1.0f
+            && posWeight < negWeight * 2.2f && negWeight < posWeight * 2.2f;
+
+        if (tradeoff)
+            return GuideVerdict.StatMix(summary, hintLevel);
         if (posWeight >= negWeight)
-            return GuideVerdict.StatPos(summary);
-        return GuideVerdict.StatNeg(summary);
+            return GuideVerdict.StatPos(summary, hintLevel);
+        return GuideVerdict.StatNeg(summary, hintLevel);
     }
 
     private static void AddGroupedModifier(
@@ -167,7 +183,7 @@ internal static class SmartStatAdvisor
         if (sum == 0) return;
         bool isGood = sum > 0;
         float mag = Math.Abs(sum) * weight;
-        impacts.Add(new ImpactItem(FormatTag(label, sum, false), mag, isGood));
+        impacts.Add(new ImpactItem(FormatTag(label, sum, false), mag));
         if (isGood) posWeight += mag;
         else negWeight += mag;
     }

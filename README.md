@@ -16,7 +16,7 @@
      - **`[推荐·...]`**（绿色）：正向加分、清廉拒绝腐败或优质备选
      - **`[谨慎·...]`**（橙色）：易激化矛盾、腐败丑闻交易或偏离主线
      - **`[避坑·...]`**（红色）：触发核战、政变、弹劾、行贿受贿、离婚或破坏和平线的致命雷区
-     - **`[利好·...]` / `[权衡·...]` / `[扣分·...]`**（智能数值感知，可在 `F6` 随时开关）：自动识别影响经济、预算、民意、终局选票、动荡、外交筹码或贵族关系的中大额加减点选项，不剧透后续章节、不刷屏普通闲聊
+     - **`[利好·...]` / `[权衡·...]` / `[扣分·...]`**（智能数值感知，可在 `F6` 三档切换：**全部加减点** / **仅大额增减** / **仅主线**）：默认连 `+1 莫妮卡好感` 这类单项加点也会清晰标出最优项，彻底免按 `F8`，同时保持纯零影响闲聊干干净净
 2. **双引擎实时识别（精选节点库 + 实时剧情图 BFS 扫描）**
    - 直接读取运行时 `VeinsRuntimeManager._allNodes` 剧情流图进行前向扫描，即使部分未收录在静态索引里的关键节点（如本体修宪条文起草、战情室二阶段直取索恩堡、里齐亚海滩和平大一统等），也能实时识别并精准标注；
    - 独立安装即可完整运行；若已安装 [Suzerain-Hajimi-ZH](https://github.com/FEOH333/Suzerain-Hajimi-ZH) 汉化整合包，会自动读取其 `choice_effects.json` 作为补充索引。
@@ -68,7 +68,7 @@
 - 已安装 **BepInEx 6 (IL2CPP)**（如果你已安装 [Suzerain-Hajimi-ZH V6.2](https://github.com/FEOH333/Suzerain-Hajimi-ZH) 汉化整合包，BepInEx 6 已内置，无需额外配置）
 
 ### 安装步骤
-1. 前往本仓库右侧 **[Releases](../../releases)** 下载最新的 `SuzerainStoryGuide-v1.1.0.zip`；
+1. 前往本仓库右侧 **[Releases](../../releases)** 下载最新的 `SuzerainStoryGuide-v1.1.1.zip`；
 2. 将压缩包内的 `BepInEx` 文件夹直接解压覆盖到游戏根目录（如 `D:\steam\steamapps\common\Suzerain\`），确认文件路径为：
    ```text
    <游戏根目录>\BepInEx\plugins\SuzerainStoryGuide\SuzerainStoryGuide.dll

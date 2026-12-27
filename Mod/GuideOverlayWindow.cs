@@ -315,13 +315,14 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         }
         y += 35f;
 
-        bool statHintsOn = StoryGuidePlugin.IsSmartStatHintsEnabled();
+        int statLevel = StoryGuidePlugin.GetSmartStatLevel();
+        string statLabel = statLevel == 2 ? "全部加减点（含+1好感）" : (statLevel == 1 ? "仅大额增减" : "已关闭（仅主线）");
         if (DrawPillButton(new Rect(0f, y, innerW, 30f),
-            $"智能数值感知（利好/权衡/扣分）：{(statHintsOn ? "已开启（推荐）" : "已关闭（仅主线）")}",
-            statHintsOn ? _btnOnStyle : _btnOffStyle,
-            statHintsOn ? onBg : offBg, statHintsOn ? onHover : offHover, statHintsOn ? onBorder : offBorder))
+            $"智能数值感知：{statLabel}",
+            statLevel > 0 ? _btnOnStyle : _btnOffStyle,
+            statLevel > 0 ? onBg : offBg, statLevel > 0 ? onHover : offHover, statLevel > 0 ? onBorder : offBorder))
         {
-            StoryGuidePlugin.ToggleSmartStatHintsLive();
+            StoryGuidePlugin.CycleSmartStatLevelLive();
         }
         y += 35f;
 

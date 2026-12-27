@@ -19,13 +19,14 @@ public readonly struct GuideVerdict
 {
     public readonly VerdictTier Tier;
     public readonly string Reason;
-    public readonly bool IsStatHint;
+    /// <summary>0 = 核心主线规则, 1 = 大额数值感知, 2 = 全部+1/-1数值感知</summary>
+    public readonly byte StatHintLevel;
 
-    public GuideVerdict(VerdictTier tier, string reason, bool isStatHint = false)
+    public GuideVerdict(VerdictTier tier, string reason, byte statHintLevel = 0)
     {
         Tier = tier;
         Reason = reason ?? "";
-        IsStatHint = isStatHint;
+        StatHintLevel = statHintLevel;
     }
 
     public bool HasBadge => Tier != VerdictTier.None;
@@ -35,9 +36,9 @@ public readonly struct GuideVerdict
     public static GuideVerdict Good(string reason) => new GuideVerdict(VerdictTier.Good, reason);
     public static GuideVerdict Warn(string reason) => new GuideVerdict(VerdictTier.Caution, reason);
     public static GuideVerdict Danger(string reason) => new GuideVerdict(VerdictTier.Danger, reason);
-    public static GuideVerdict StatPos(string reason) => new GuideVerdict(VerdictTier.StatPositive, reason, isStatHint: true);
-    public static GuideVerdict StatMix(string reason) => new GuideVerdict(VerdictTier.StatTradeoff, reason, isStatHint: true);
-    public static GuideVerdict StatNeg(string reason) => new GuideVerdict(VerdictTier.StatNegative, reason, isStatHint: true);
+    public static GuideVerdict StatPos(string reason, byte level = 1) => new GuideVerdict(VerdictTier.StatPositive, reason, statHintLevel: level);
+    public static GuideVerdict StatMix(string reason, byte level = 1) => new GuideVerdict(VerdictTier.StatTradeoff, reason, statHintLevel: level);
+    public static GuideVerdict StatNeg(string reason, byte level = 1) => new GuideVerdict(VerdictTier.StatNegative, reason, statHintLevel: level);
 
     public (string fullPrefix, string iconOnlyPrefix) FormatPrefixes()
     {

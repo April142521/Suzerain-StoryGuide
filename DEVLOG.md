@@ -13,6 +13,7 @@
 - 判定当前战役勿依赖 `StoryPackConsts.*.STORY_PACK_NAME_IN_DATABASE` 字符串比对，应优先读 `StoryPackDetails.IsSordland`/`IsRizia`/`IsNeutralLens`，辅以 `GetIncludedVariableSetNames()`、Unity Scene 名称与实机 Lua 变量兜底；读实时变量须优先走 `VeinsLuaHelper.GetVariable`（`VeinsRuntimeManager._variables` 仅作回退）。
 
 ## 变更与排错记录
+- **2026-12-27 (`v1.1.1`)**：智能数值感知升级为 3 档实时切换（默认 `SmartStatLevel=2` 全部加减点，连 `+1 莫妮卡好感` 这类最优单项也会标出 `[利好·莫妮卡+1]`），并扩充双战役 52 项极性核心指标（`Core/SmartStatAdvisor.cs`、`Mod/PrefixOverlayTracker.cs`、`Mod/StoryGuidePlugin.cs`、`Mod/GuideOverlayWindow.cs`）。
 - **2026-12-27 (`v1.1.0`)**：新增「智能数值与腐败感知层」（`Core/SmartStatAdvisor.cs`）与 `F6` 实时开关：自动补全科龙蒂媒体交易/图斯克受贿/行贿议员/内幕分股等清廉防弹劾提示，并对未人工收录的中大额数值增减输出极简不剧透 `[利好]`/`[权衡]`/`[扣分]` 前缀，同时支持 `PrefixOverlayTracker` 按 `IsStatHint` 即时显隐。
 - **2026-12-27 (`v1.0.3`)**：实机进入第 1 回合后 `F6` 面板仍显示「未进入战役（主菜单）」→ 原因是 `LiveState.GetActiveCampaign` 依赖字符串比对且未读 `StoryPackDetails.IsSordland`/`IsRizia` 与 `GetIncludedVariableSetNames`；已升级为 4 层战役判定并改为优先从 `VeinsLuaHelper.GetVariable` 实时读取数值与里程碑（`Core/LiveState.cs`）。
 - **2026-12-27 (`v1.0.2`)**：第 1 回合「竞选承诺」分页决策面板未显示提示 → 因该面板仅写布尔承诺标志位且不在 `choice_effects.json` 规则表内，已在 `RouteGuideEngine` 放开空指令早退并补齐全部索德兰竞选承诺/修宪条款/任期预算/国有化与里齐亚 MITZ/聚焦面板规则（`Core/RouteGuideEngine.cs`、`Core/RouteRules.Sordland.cs`、`Core/RouteRules.Rizia.cs`）。

@@ -80,7 +80,7 @@ internal static class GuideUiHandlers
         }
 
         var (full, iconOnly) = verdict.FormatPrefixes();
-        bool applied = PrefixOverlayTracker.Apply(self.text, full, iconOnly, verdict.IsStatHint);
+        bool applied = PrefixOverlayTracker.Apply(self.text, full, iconOnly, verdict.StatHintLevel);
         if (applied && _loggedCount < 10)
         {
             _loggedCount++;
@@ -288,7 +288,7 @@ internal static class GuideUiHandlers
             return;
         }
         var (full, iconOnly) = verdict.FormatPrefixes();
-        PrefixOverlayTracker.Apply(tmp, full, iconOnly, verdict.IsStatHint);
+        PrefixOverlayTracker.Apply(tmp, full, iconOnly, verdict.StatHintLevel);
     }
 }
 

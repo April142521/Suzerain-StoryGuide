@@ -18,7 +18,7 @@ internal static class PrefixOverlayTracker
         public string FullPrefix;
         public string IconOnlyPrefix;
         public string LastWrittenPrefix;
-        public bool IsStatHint;
+        public byte StatHintLevel;
 
         public string ActivePrefix(bool showReason)
         {
@@ -62,7 +62,7 @@ internal static class PrefixOverlayTracker
         }
     }
 
-    internal static bool Apply(TextMeshProUGUI tmp, string fullPrefix, string iconOnlyPrefix, bool isStatHint = false)
+    internal static bool Apply(TextMeshProUGUI tmp, string fullPrefix, string iconOnlyPrefix, byte statHintLevel = 0)
     {
         if (tmp == null) return false;
         if (string.IsNullOrEmpty(fullPrefix) && string.IsNullOrEmpty(iconOnlyPrefix))
@@ -87,11 +87,11 @@ internal static class PrefixOverlayTracker
             FullPrefix = fullPrefix,
             IconOnlyPrefix = string.IsNullOrEmpty(iconOnlyPrefix) ? fullPrefix : iconOnlyPrefix,
             LastWrittenPrefix = null,
-            IsStatHint = isStatHint
+            StatHintLevel = statHintLevel
         };
         Tracked[key] = entry;
 
-        bool shouldShow = StoryGuidePlugin.IsGuideEnabled() && (!isStatHint || StoryGuidePlugin.IsSmartStatHintsEnabled());
+        bool shouldShow = StoryGuidePlugin.IsGuideEnabled() && (statHintLevel <= StoryGuidePlugin.GetSmartStatLevel());
         if (!shouldShow)
         {
             if (!string.Equals(current, baseText, StringComparison.Ordinal))
@@ -116,7 +116,7 @@ internal static class PrefixOverlayTracker
         return true;
     }
 
-    internal static void RefreshAll(bool enabled, bool showReason, bool smartStatHints = true)
+    internal static void RefreshAll(bool enabled, bool showReason, int smartStatLevel = 2)
     {
         if (Tracked.Count == 0) return;
         List<IntPtr> dead = null;
@@ -133,7 +133,7 @@ internal static class PrefixOverlayTracker
 
                 string current = entry.Tmp.text ?? "";
                 string baseText = StripKnownPrefix(current, entry.LastWrittenPrefix, entry.FullPrefix, entry.IconOnlyPrefix);
-                bool showEntry = enabled && (!entry.IsStatHint || smartStatHints);
+                bool showEntry = enabled && (entry.StatHintLevel <= smartStatLevel);
                 if (showEntry)
                 {
                     string active = entry.ActivePrefix(showReason);

@@ -21,7 +21,7 @@ public sealed class StoryGuidePlugin : BasePlugin
 {
     public const string PluginGuid = "miyaz.suzerain.StoryGuide";
     public const string PluginName = "宗主国·小说沉浸完美线引导与护航 Mod";
-    public const string PluginVersion = "1.1.0";
+    public const string PluginVersion = "1.1.1";
     internal const string Tag = "[StoryGuide]";
 
     private static StoryGuidePlugin _instance;
@@ -31,7 +31,7 @@ public sealed class StoryGuidePlugin : BasePlugin
     internal static ManualLogSource Logger;
     private static ConfigEntry<bool> _cfgGuideEnabled;
     private static ConfigEntry<bool> _cfgShowReason;
-    private static ConfigEntry<bool> _cfgSmartStatHints;
+    private static ConfigEntry<int> _cfgSmartStatLevel;
     private static ConfigEntry<bool> _cfgAntiRegretEnabled;
     private static ConfigEntry<string> _cfgPanelKey;
     private static ConfigEntry<string> _cfgToggleGuideKey;
@@ -83,7 +83,7 @@ public sealed class StoryGuidePlugin : BasePlugin
     {
         try
         {
-            PrefixOverlayTracker.RefreshAll(false, false);
+            PrefixOverlayTracker.RefreshAll(false, false, 0);
             _harmony?.UnpatchSelf();
         }
         catch (Exception ex)
@@ -100,7 +100,7 @@ public sealed class StoryGuidePlugin : BasePlugin
         _cfgFile = new ConfigFile(cfgPath, true);
         _cfgGuideEnabled = _cfgFile.Bind(sec, "GuideEnabled", true, "是否显示关键剧情分叉点的完美线星标与避坑提示（局内按 F9 即时显隐）。");
         _cfgShowReason = _cfgFile.Bind(sec, "ShowReason", true, "是否在星标旁显示一句简短不剧透的推荐/避坑原因。");
-        _cfgSmartStatHints = _cfgFile.Bind(sec, "SmartStatHints", true, "开启「智能数值感知」：自动识别中大额数值增减（经济/预算/民意/选票/外交/家族等），显示简洁[利好]/[权衡]/[扣分]标签，不刷屏普通闲聊。");
+        _cfgSmartStatLevel = _cfgFile.Bind(sec, "SmartStatLevel", 2, "智能数值感知灵敏度：2 = 全部加减点（推荐，含 +1 好感/民意）；1 = 仅中大额增减；0 = 关闭（仅显示核心主线与腐败提示）。");
         _cfgAntiRegretEnabled = _cfgFile.Bind(sec, "AntiRegretEnabled", true, "开启「反违心兜底护航」：温和托底预算/民意/好感与外交筹码，免疫政变/弹劾/暗杀/核战。");
         _cfgPanelKey = _cfgFile.Bind(sec, "PanelKey", "F6", "打开/关闭中文浮动控制面板的热键（默认 F6）。");
         _cfgToggleGuideKey = _cfgFile.Bind(sec, "ToggleGuideKey", "F9", "局内一键显隐星标引导的热键（默认 F9）。");
@@ -114,7 +114,7 @@ public sealed class StoryGuidePlugin : BasePlugin
 
     internal static bool IsGuideEnabled() => _cfgGuideEnabled?.Value ?? true;
     internal static bool ShowReason() => _cfgShowReason?.Value ?? true;
-    internal static bool IsSmartStatHintsEnabled() => _cfgSmartStatHints?.Value ?? true;
+    internal static int GetSmartStatLevel() => Math.Clamp(_cfgSmartStatLevel?.Value ?? 2, 0, 2);
     internal static bool IsAntiRegretEnabled() => _cfgAntiRegretEnabled?.Value ?? true;
 
     internal static Key GetPanelKey() => ParseKey(_cfgPanelKey?.Value, Key.F6);
@@ -128,7 +128,7 @@ public sealed class StoryGuidePlugin : BasePlugin
         bool next = !_cfgGuideEnabled.Value;
         _cfgGuideEnabled.Value = next;
         SaveConfigSafe();
-        PrefixOverlayTracker.RefreshAll(next, ShowReason(), IsSmartStatHintsEnabled());
+        PrefixOverlayTracker.RefreshAll(next, ShowReason(), GetSmartStatLevel());
         GuideRuntimeBehaviour.ShowToast(next ? "[引导] 小说完美线引导：已开启" : "[引导] 小说完美线引导：已隐藏");
         Logger?.LogInfo($"{Tag} 选项星标引导已{(next ? "开启" : "隐藏")}");
     }
@@ -139,19 +139,22 @@ public sealed class StoryGuidePlugin : BasePlugin
         bool next = !_cfgShowReason.Value;
         _cfgShowReason.Value = next;
         SaveConfigSafe();
-        PrefixOverlayTracker.RefreshAll(IsGuideEnabled(), next, IsSmartStatHintsEnabled());
+        PrefixOverlayTracker.RefreshAll(IsGuideEnabled(), next, GetSmartStatLevel());
         GuideRuntimeBehaviour.ShowToast(next ? "[引导] 已开启：标签 + 简短原因" : "[引导] 已切换：仅显示简洁标签");
     }
 
-    internal static void ToggleSmartStatHintsLive()
+    internal static void CycleSmartStatLevelLive()
     {
-        if (_cfgSmartStatHints == null) return;
-        bool next = !_cfgSmartStatHints.Value;
-        _cfgSmartStatHints.Value = next;
+        if (_cfgSmartStatLevel == null) return;
+        // Cycle: 2 (全部加减点) -> 1 (仅大额增减) -> 0 (关闭) -> 2
+        int cur = GetSmartStatLevel();
+        int next = cur == 2 ? 1 : (cur == 1 ? 0 : 2);
+        _cfgSmartStatLevel.Value = next;
         SaveConfigSafe();
         PrefixOverlayTracker.RefreshAll(IsGuideEnabled(), ShowReason(), next);
-        GuideRuntimeBehaviour.ShowToast(next ? "[引导] 智能数值感知：已开启（自动标大额增减）" : "[引导] 智能数值感知：已关闭（仅显示核心主线）");
-        Logger?.LogInfo($"{Tag} 智能数值感知已{(next ? "开启" : "关闭")}");
+        string label = next == 2 ? "全部加减点（含+1好感）" : (next == 1 ? "仅大额增减" : "关闭（仅核心主线）");
+        GuideRuntimeBehaviour.ShowToast("[引导] 智能数值感知：" + label);
+        Logger?.LogInfo($"{Tag} 智能数值感知切换为：{label}");
     }
 
     internal static void ToggleAntiRegretLive()
