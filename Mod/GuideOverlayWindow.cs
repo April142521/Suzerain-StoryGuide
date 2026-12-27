@@ -242,11 +242,11 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         Rect headerBg = new Rect(_panelRect.x + 2f, _panelRect.y + 2f, _panelRect.width - 4f, 36f);
         DrawFilledRect(headerBg, new Color(0.11f, 0.15f, 0.22f, 0.98f), 8f);
         GUI.Label(new Rect(_panelRect.x + 14f, _panelRect.y + 4f, _panelRect.width - 60f, 32f),
-            "★ 宗主国 · 小说沉浸完美线引导", _titleStyle);
+            "宗主国 · 小说沉浸完美线引导 v" + StoryGuidePlugin.PluginVersion, _titleStyle);
 
         if (DrawPillButton(
             new Rect(_panelRect.x + _panelRect.width - 36f, _panelRect.y + 6f, 28f, 26f),
-            "✕", _btnStyle,
+            "X", _btnStyle,
             new Color(0.22f, 0.14f, 0.16f, 0.95f),
             new Color(0.45f, 0.18f, 0.20f, 1f),
             new Color(0.75f, 0.35f, 0.35f, 0.85f)))
@@ -286,7 +286,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         y += 66f;
 
         // 2. Main Toggle Switches
-        GUI.Label(new Rect(2f, y, innerW, 22f), "▸ 核心功能开关", _sectionStyle);
+        GUI.Label(new Rect(2f, y, innerW, 22f), "【核心功能开关】", _sectionStyle);
         y += 24f;
 
         Color onBg = new Color(0.11f, 0.22f, 0.17f, 0.95f);
@@ -298,7 +298,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
 
         bool guideOn = StoryGuidePlugin.IsGuideEnabled();
         if (DrawPillButton(new Rect(0f, y, innerW, 30f),
-            $"小说星标引导 [{StoryGuidePlugin.GetToggleGuideKey()}]：{(guideOn ? "● 已开启" : "○ 已关闭")}",
+            $"小说路线引导 [{StoryGuidePlugin.GetToggleGuideKey()}]：{(guideOn ? "已开启" : "已关闭")}",
             guideOn ? _btnOnStyle : _btnOffStyle,
             guideOn ? onBg : offBg, guideOn ? onHover : offHover, guideOn ? onBorder : offBorder))
         {
@@ -308,7 +308,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
 
         bool reasonOn = StoryGuidePlugin.ShowReason();
         if (DrawPillButton(new Rect(0f, y, innerW, 30f),
-            $"选项旁显示简短原因：{(reasonOn ? "● 完整提示（推荐）" : "○ 仅显示星标")}",
+            $"选项旁显示简短原因：{(reasonOn ? "完整提示（推荐）" : "仅显示简洁标签")}",
             reasonOn ? _btnOnStyle : _btnOffStyle,
             reasonOn ? onBg : offBg, reasonOn ? onHover : offHover, reasonOn ? onBorder : offBorder))
         {
@@ -318,7 +318,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
 
         bool guardOn = StoryGuidePlugin.IsAntiRegretEnabled();
         if (DrawPillButton(new Rect(0f, y, innerW, 30f),
-            $"反违心兜底护航引擎：{(guardOn ? "● 已开启（温和兜底防雷）" : "○ 已暂停")}",
+            $"反违心兜底护航引擎：{(guardOn ? "已开启（温和兜底防雷）" : "已暂停")}",
             guardOn ? _btnOnStyle : _btnOffStyle,
             guardOn ? onBg : offBg, guardOn ? onHover : offHover, guardOn ? onBorder : offBorder))
         {
@@ -331,7 +331,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         y += 26f;
 
         // 3. Live Stats Overview
-        GUI.Label(new Rect(2f, y, innerW, 22f), "▸ 实时核心数值快照", _sectionStyle);
+        GUI.Label(new Rect(2f, y, innerW, 22f), "【实时核心数值快照】", _sectionStyle);
         y += 24f;
 
         if (camp == ActiveCampaign.Sordland && LiveState.IsRuntimeLoaded())
@@ -361,7 +361,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         }
 
         // 4. Milestones Checklist
-        GUI.Label(new Rect(2f, y, innerW, 22f), "▸ 完美线关键里程碑", _sectionStyle);
+        GUI.Label(new Rect(2f, y, innerW, 22f), "【完美线关键里程碑】", _sectionStyle);
         y += 24f;
         if (milestones.Count > 0)
         {
@@ -369,8 +369,8 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
             {
                 var (label, done) = milestones[i];
                 string line = done
-                    ? $"<color=#7ae582>✔ {label}</color>"
-                    : $"<color=#a6b3c2>○ {label}</color>";
+                    ? $"<color=#7ae582>[已达成] {label}</color>"
+                    : $"<color=#a6b3c2>[待推进] {label}</color>";
                 GUI.Label(new Rect(8f, y, innerW - 16f, 20f), line, _bodyStyle);
                 y += 22f;
             }
@@ -387,20 +387,20 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         Color actBg = new Color(0.20f, 0.17f, 0.10f, 0.96f);
         Color actHover = new Color(0.32f, 0.26f, 0.14f, 1f);
         Color actBorder = new Color(0.84f, 0.67f, 0.28f, 0.90f);
-        if (DrawPillButton(new Rect(0f, y, halfW, 32f), "✦ 一键补足核心资源", _btnActionStyle, actBg, actHover, actBorder))
+        if (DrawPillButton(new Rect(0f, y, halfW, 32f), "一键补足核心资源", _btnActionStyle, actBg, actHover, actBorder))
         {
             AntiRegretGuard.ManualBoostResources();
-            ShowToast("✦ 已一键补足当前战役核心资源与外交筹码");
+            ShowToast("[护航] 已一键补足当前战役核心资源与外交筹码");
         }
-        if (DrawPillButton(new Rect(halfW + 8f, y, halfW, 32f), "↻ 立即执行一次兜底", _btnActionStyle, actBg, actHover, actBorder))
+        if (DrawPillButton(new Rect(halfW + 8f, y, halfW, 32f), "立即执行一次兜底", _btnActionStyle, actBg, actHover, actBorder))
         {
             AntiRegretGuard.EnforcePeriodic(force: true);
-            ShowToast("↻ 已检查并执行反违心安全兜底");
+            ShowToast("[护航] 已检查并执行反违心安全兜底");
         }
         y += 42f;
 
         // 6. Recent Guard Logs
-        GUI.Label(new Rect(2f, y, innerW, 22f), "▸ 最近兜底护航记录", _sectionStyle);
+        GUI.Label(new Rect(2f, y, innerW, 22f), "【最近兜底护航记录】", _sectionStyle);
         y += 24f;
         if (shownLogs == 0)
         {

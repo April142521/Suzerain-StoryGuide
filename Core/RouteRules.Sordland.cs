@@ -22,7 +22,7 @@ internal static class SordlandRouteRules
         ["0x0100000000007305"] = GuideVerdict.Rec("体面劝退，口碑更好"),
         ["0x0100000000007560"] = GuideVerdict.Warn("背刺手段易留污点"),
         ["0x0100000000007447"] = GuideVerdict.Rec("民主改革承诺，契合主线"),
-        ["0x010000BD00001493"] = GuideVerdict.Good("轻松读小说推荐"),
+        ["0x010000BD00001493"] = GuideVerdict.Good("轻松读小说首选"),
 
         // === Turn 1 ===
         ["0x0100000000057F17"] = GuideVerdict.Rec("开启民主改革主线"),
@@ -192,7 +192,7 @@ internal static class SordlandRouteRules
         ["Option_Family_Wealthy"] = GuideVerdict.Rec("开局+3个人财富，全程清廉免受贿"),
         ["Option_Family_Middle"] = GuideVerdict.Good("稳健中产出身"),
         ["Option_CampaignPromise_DemocraticReforms"] = GuideVerdict.Rec("民主改革承诺，契合主线"),
-        ["Option_FormativeYearsAnton_EasyLife"] = GuideVerdict.Good("轻松读小说推荐"),
+        ["Option_FormativeYearsAnton_EasyLife"] = GuideVerdict.Good("轻松读小说首选"),
         ["Option_Budget_Military_Increase"] = GuideVerdict.Rec("卫国战争必选：扩充军费！"),
         ["Option_Budget_Military_Decrease"] = GuideVerdict.Danger("削减军费将导致卫国战争惨败或政变！"),
         ["Option_Budget_Security_Increase"] = GuideVerdict.Rec("扩充执法预算，用于组建反腐警察"),

@@ -36,38 +36,33 @@ public readonly struct GuideVerdict
         if (!HasBadge) return (null, null);
 
         string color;
-        string icon;
         string label;
         switch (Tier)
         {
             case VerdictTier.Recommended:
                 color = "#ffd866";
-                icon = "★";
                 label = "完美线推荐";
                 break;
             case VerdictTier.Good:
                 color = "#7ae582";
-                icon = "✦";
                 label = "推荐";
                 break;
             case VerdictTier.Caution:
                 color = "#f4a261";
-                icon = "⚠";
                 label = "谨慎";
                 break;
             case VerdictTier.Danger:
                 color = "#ff6b6b";
-                icon = "☠";
                 label = "避坑";
                 break;
             default:
                 return (null, null);
         }
 
-        string iconOnly = $"<color={color}><b>[{icon}{label}]</b></color> ";
+        string iconOnly = $"<color={color}><b>[{label}]</b></color> ";
         string full = string.IsNullOrEmpty(Reason)
             ? iconOnly
-            : $"<color={color}><b>[{icon}{label}·{Escape(Reason)}]</b></color> ";
+            : $"<color={color}><b>[{label}·{Escape(Reason)}]</b></color> ";
         return (full, iconOnly);
     }
 
@@ -163,9 +158,8 @@ internal static class RouteGuideEngine
 
         string action = sign ? "签署此法案" : "否决此法案";
         string color = sign ? "#ffd866" : "#ff8585";
-        string icon = sign ? "★" : "✕";
-        string shortB = $"<color={color}><b>【{icon} 完美线推荐：{action}】</b></color>\n";
-        string fullB = $"<color={color}><b>【{icon} 完美线推荐：{action}】</b>{reason}</color>\n\n";
+        string shortB = $"<color={color}><b>[完美线推荐：{action}]</b></color>\n";
+        string fullB = $"<color={color}><b>[完美线推荐：{action}]</b> {reason}</color>\n\n";
         return (fullB, shortB);
     }
 

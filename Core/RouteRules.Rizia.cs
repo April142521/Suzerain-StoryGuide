@@ -25,7 +25,7 @@ internal static class RiziaRouteRules
         ["0x01000052000010D0"] = GuideVerdict.Good("留任委员会，+2民意"),
         ["0x010000650000DC13"] = GuideVerdict.Rec("强化内政安全，+权威修正与稳定"),
         ["0x010000650000DC25"] = GuideVerdict.Good("王室公关，+5民意+1权威"),
-        ["0x010000BD00001462"] = GuideVerdict.Good("轻松读小说推荐"),
+        ["0x010000BD00001462"] = GuideVerdict.Good("轻松读小说首选"),
 
         // === Turn 1 Coronation & Family ===
         ["0x010000570000556E"] = GuideVerdict.Rec("宣告强大王权，契合集权大帝线"),

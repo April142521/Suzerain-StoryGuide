@@ -21,7 +21,7 @@ public sealed class StoryGuidePlugin : BasePlugin
 {
     public const string PluginGuid = "miyaz.suzerain.StoryGuide";
     public const string PluginName = "宗主国·小说沉浸完美线引导与护航 Mod";
-    public const string PluginVersion = "1.0.0";
+    public const string PluginVersion = "1.0.1";
     internal const string Tag = "[StoryGuide]";
 
     private static StoryGuidePlugin _instance;
@@ -126,7 +126,7 @@ public sealed class StoryGuidePlugin : BasePlugin
         _cfgGuideEnabled.Value = next;
         SaveConfigSafe();
         PrefixOverlayTracker.RefreshAll(next, ShowReason());
-        GuideRuntimeBehaviour.ShowToast(next ? "★ 小说完美线引导：已开启" : "○ 小说完美线引导：已隐藏");
+        GuideRuntimeBehaviour.ShowToast(next ? "[引导] 小说完美线引导：已开启" : "[引导] 小说完美线引导：已隐藏");
         Logger?.LogInfo($"{Tag} 选项星标引导已{(next ? "开启" : "隐藏")}");
     }
 
@@ -137,7 +137,7 @@ public sealed class StoryGuidePlugin : BasePlugin
         _cfgShowReason.Value = next;
         SaveConfigSafe();
         PrefixOverlayTracker.RefreshAll(IsGuideEnabled(), next);
-        GuideRuntimeBehaviour.ShowToast(next ? "✦ 已开启：星标 + 简短原因" : "✦ 已切换：仅显示简洁星标");
+        GuideRuntimeBehaviour.ShowToast(next ? "[引导] 已开启：标签 + 简短原因" : "[引导] 已切换：仅显示简洁标签");
     }
 
     internal static void ToggleAntiRegretLive()
@@ -147,7 +147,7 @@ public sealed class StoryGuidePlugin : BasePlugin
         _cfgAntiRegretEnabled.Value = next;
         SaveConfigSafe();
         if (next) AntiRegretGuard.EnforcePeriodic(force: true);
-        GuideRuntimeBehaviour.ShowToast(next ? "✦ 反违心兜底护航：已开启" : "○ 反违心兜底护航：已暂停");
+        GuideRuntimeBehaviour.ShowToast(next ? "[护航] 反违心兜底护航：已开启" : "[护航] 反违心兜底护航：已暂停");
         Logger?.LogInfo($"{Tag} 反违心兜底护航已{(next ? "开启" : "暂停")}");
     }
 

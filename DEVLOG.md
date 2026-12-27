@@ -8,5 +8,8 @@
 - 反违心护航仅在 `CurrentTurnNo >= 1` 的局内生效（不干扰序章出身设定）；索德兰 `GovernmentBudget` 兜底下限固定为 `3`（切勿拉至 `>= 8`，防止误触黑色星期二事件）。
 - `BepInEx\LogOutput.log` 为无 BOM UTF-8，在 Windows PowerShell 5.1 中排查需显式加 `-Encoding UTF8`。
 
+- 游戏汉化 TMP 字体（思源宋体）不包含 `✦`/`⚠`/`☠` 等 Dingbats/Emoji 特殊符号，所有注入到 TMP 对话/法案/法令的徽章必须仅用纯中文与 ASCII 标点（如 `[完美线推荐·...]`），避免显示缺字方块 `□`。
+
 ## 变更与排错记录
-- **2026-12-27**：首版 `v1.0.0` 构建、部署并实机验证通过。编译期因 Unity 6 IL2CPP 裁剪 `GUIStyle(GUIStyle)` 报 CS1503 → 改用无参 `new GUIStyle()` + `DrawPillButton` 解决（`Mod/GuideOverlayWindow.cs`）；部署后通过 Steam 启动验证 4 插件与 18 处 Harmony 补丁零报错加载，且 `ChoiceEffects.cfg` 已设为静默（`Enabled = false`）。
+- **2026-12-27 (`v1.0.1`)**：实机截图中 `[✦推荐·...]` 因汉化 TMP 字库缺字显示为 `□` → 将全部游戏内徽章与 `F6` 面板特殊符号替换为纯中文/ASCII 样式（`[完美线推荐]`/`[推荐]`/`[谨慎]`/`[避坑]`），并消除序章“推荐·轻松读小说推荐”叠词（`Core/RouteGuideEngine.cs`、`Mod/GuideOverlayWindow.cs`、`Mod/StoryGuidePlugin.cs`）。
+- **2026-12-27 (`v1.0.0`)**：首版构建、部署并实机验证通过。编译期因 Unity 6 IL2CPP 裁剪 `GUIStyle(GUIStyle)` 报 CS1503 → 改用无参 `new GUIStyle()` + `DrawPillButton` 解决（`Mod/GuideOverlayWindow.cs`）；部署后通过 Steam 启动验证 4 插件与 18 处 Harmony 补丁零报错加载，且 `ChoiceEffects.cfg` 已设为静默（`Enabled = false`）。
