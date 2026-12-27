@@ -52,8 +52,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         {
             if (!LiveState.IsRuntimeLoaded())
             {
-                LiveState.InActiveGameplay = false;
-                LiveState.CurrentTurnNo = 0;
+                LiveState.ResetSessionState();
             }
             else
             {
