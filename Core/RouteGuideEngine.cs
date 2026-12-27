@@ -118,14 +118,14 @@ internal static class RouteGuideEngine
             if (RiziaRouteRules.CuratedPanels.TryGetValue(key, out GuideVerdict rv)) return rv;
         }
 
-        if (string.IsNullOrWhiteSpace(instruction)) return GuideVerdict.None;
-
         var scan = new ChoiceScanResult { NodeId = key ?? "" };
-        scan.Mutations.AddRange(FlowGraphScanner.ParseInstruction(instruction));
-        if (scan.Mutations.Count == 0) return GuideVerdict.None;
+        if (!string.IsNullOrWhiteSpace(instruction))
+        {
+            scan.Mutations.AddRange(FlowGraphScanner.ParseInstruction(instruction));
+        }
 
         ActiveCampaign camp = LiveState.GetActiveCampaign();
-        if (camp == ActiveCampaign.None)
+        if (camp == ActiveCampaign.None && scan.Mutations.Count > 0)
         {
             if (scan.Mutations[0].Var.StartsWith("BaseGame.", StringComparison.Ordinal)) camp = ActiveCampaign.Sordland;
             else if (scan.Mutations[0].Var.StartsWith("RiziaDLC.", StringComparison.Ordinal)) camp = ActiveCampaign.Rizia;

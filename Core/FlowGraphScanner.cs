@@ -61,6 +61,20 @@ public sealed class ChoiceScanResult
         return false;
     }
 
+    public bool SetsBoolContaining(string substring, bool expected)
+    {
+        if (string.IsNullOrEmpty(substring)) return false;
+        for (int i = 0; i < Mutations.Count; i++)
+        {
+            if (Mutations[i].Var.IndexOf(substring, StringComparison.OrdinalIgnoreCase) >= 0
+                && Mutations[i].IsBoolSet(out bool b) && b == expected)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public int SumDelta(string varName)
     {
         int sum = 0;

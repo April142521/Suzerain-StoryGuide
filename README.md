@@ -67,7 +67,7 @@
 - 已安装 **BepInEx 6 (IL2CPP)**（如果你已安装 [Suzerain-Hajimi-ZH V6.2](https://github.com/FEOH333/Suzerain-Hajimi-ZH) 汉化整合包，BepInEx 6 已内置，无需额外配置）
 
 ### 安装步骤
-1. 前往本仓库右侧 **[Releases](../../releases)** 下载最新的 `SuzerainStoryGuide-v1.0.1.zip`；
+1. 前往本仓库右侧 **[Releases](../../releases)** 下载最新的 `SuzerainStoryGuide-v1.0.2.zip`；
 2. 将压缩包内的 `BepInEx` 文件夹直接解压覆盖到游戏根目录（如 `D:\steam\steamapps\common\Suzerain\`），确认文件路径为：
    ```text
    <游戏根目录>\BepInEx\plugins\SuzerainStoryGuide\SuzerainStoryGuide.dll

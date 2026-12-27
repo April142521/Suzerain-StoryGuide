@@ -11,5 +11,6 @@
 - 游戏汉化 TMP 字体（思源宋体）不包含 `✦`/`⚠`/`☠` 等 Dingbats/Emoji 特殊符号，所有注入到 TMP 对话/法案/法令的徽章必须仅用纯中文与 ASCII 标点（如 `[完美线推荐·...]`），避免显示缺字方块 `□`。
 
 ## 变更与排错记录
+- **2026-12-27 (`v1.0.2`)**：第 1 回合「竞选承诺」分页决策面板未显示提示 → 因该面板仅写布尔承诺标志位且不在 `choice_effects.json` 规则表内，已在 `RouteGuideEngine` 放开空指令早退并补齐全部索德兰竞选承诺/修宪条款/任期预算/国有化与里齐亚 MITZ/聚焦面板规则（`Core/RouteGuideEngine.cs`、`Core/RouteRules.Sordland.cs`、`Core/RouteRules.Rizia.cs`）。
 - **2026-12-27 (`v1.0.1`)**：实机截图中 `[✦推荐·...]` 因汉化 TMP 字库缺字显示为 `□` → 将全部游戏内徽章与 `F6` 面板特殊符号替换为纯中文/ASCII 样式（`[完美线推荐]`/`[推荐]`/`[谨慎]`/`[避坑]`），并消除序章“推荐·轻松读小说推荐”叠词（`Core/RouteGuideEngine.cs`、`Mod/GuideOverlayWindow.cs`、`Mod/StoryGuidePlugin.cs`）。
 - **2026-12-27 (`v1.0.0`)**：首版构建、部署并实机验证通过。编译期因 Unity 6 IL2CPP 裁剪 `GUIStyle(GUIStyle)` 报 CS1503 → 改用无参 `new GUIStyle()` + `DrawPillButton` 解决（`Mod/GuideOverlayWindow.cs`）；部署后通过 Steam 启动验证 4 插件与 18 处 Harmony 补丁零报错加载，且 `ChoiceEffects.cfg` 已设为静默（`Enabled = false`）。

@@ -21,7 +21,7 @@ public sealed class StoryGuidePlugin : BasePlugin
 {
     public const string PluginGuid = "miyaz.suzerain.StoryGuide";
     public const string PluginName = "宗主国·小说沉浸完美线引导与护航 Mod";
-    public const string PluginVersion = "1.0.1";
+    public const string PluginVersion = "1.0.2";
     internal const string Tag = "[StoryGuide]";
 
     private static StoryGuidePlugin _instance;

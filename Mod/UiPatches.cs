@@ -160,10 +160,13 @@ internal static class GuideUiHandlers
         {
             var data = self.currentChoiceData;
             if (data?.MultipleChoiceOptionProperties == null) return;
+            string rawTitle = data.MultipleChoiceOptionProperties.Title ?? "";
+            string uiTitle = self.title?.text ?? "";
+            string combined = string.IsNullOrEmpty(rawTitle) ? uiTitle : (rawTitle + " " + uiTitle);
             GuideVerdict verdict = RouteGuideEngine.EvaluatePanelOption(
                 data.NameInDatabase,
                 data.MultipleChoiceOptionProperties.Instruction,
-                self.title?.text);
+                combined);
             ApplyVerdictToTmp(self.title, verdict);
         }
         catch (Exception ex)

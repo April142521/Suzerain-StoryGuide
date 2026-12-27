@@ -194,10 +194,21 @@ internal static class SordlandRouteRules
         ["Option_CampaignPromise_DemocraticReforms"] = GuideVerdict.Rec("民主改革承诺，契合主线"),
         ["Option_FormativeYearsAnton_EasyLife"] = GuideVerdict.Good("轻松读小说首选"),
         ["Option_Budget_Military_Increase"] = GuideVerdict.Rec("卫国战争必选：扩充军费！"),
+        ["Option_Budget_Military_Maintain"] = GuideVerdict.Warn("卫国战争强烈建议扩充军费而非维持"),
         ["Option_Budget_Military_Decrease"] = GuideVerdict.Danger("削减军费将导致卫国战争惨败或政变！"),
         ["Option_Budget_Security_Increase"] = GuideVerdict.Rec("扩充执法预算，用于组建反腐警察"),
+        ["Option_Budget_Security_Maintain"] = GuideVerdict.Good("维持可行，但扩充才能建反腐警察"),
+        ["Option_Budget_Security_Decrease"] = GuideVerdict.Warn("削减执法预算不利维持治安"),
         ["Option_Budget_Healthcare_Increase"] = GuideVerdict.Rec("增加医疗预算，防疫情危机并大涨民意"),
+        ["Option_Budget_Healthcare_Maintain"] = GuideVerdict.Good("维持可行，但有兜底建议扩充防疫情"),
+        ["Option_Budget_Healthcare_Decrease"] = GuideVerdict.Danger("削减医疗会重伤民意且疫情失控"),
         ["Option_Budget_Education_Increase"] = GuideVerdict.Rec("增加教育预算，推动经济复苏"),
+        ["Option_Budget_Education_Maintain"] = GuideVerdict.Good("维持可行，但有兜底建议扩充促复苏"),
+        ["Option_Budget_Education_Decrease"] = GuideVerdict.Warn("削减教育拖累经济与民意"),
+        ["Option_Nationalization_BergiaSteel_FullState"] = GuideVerdict.Warn("国有化偏离自由市场，不利莱斯皮亚结盟"),
+        ["Option_Nationalization_BergiaSteel_MajorityState"] = GuideVerdict.Warn("国有化偏离自由市场，不利莱斯皮亚结盟"),
+        ["Option_Nationalization_HOS_FullState"] = GuideVerdict.Warn("国有化偏离自由市场，不利莱斯皮亚结盟"),
+        ["Option_Nationalization_HOS_MajorityState"] = GuideVerdict.Warn("国有化偏离自由市场，不利莱斯皮亚结盟"),
         ["Option_Privatization_Nedam_MajorPrivate"] = GuideVerdict.Rec("出售内达姆多数股，获利又不激怒保守派"),
         ["Option_Privatization_Nedam_MinorPrivate"] = GuideVerdict.Good("稳健小幅私有化"),
         ["Option_Privatization_SSC_FullState"] = GuideVerdict.Rec("保住国营SSC，稳住格洛丽亚的修宪票"),
@@ -280,29 +291,100 @@ internal static class SordlandRouteRules
             || scan.SetsBool("BaseGame.Killed_MarcelKoronti", true))
             return GuideVerdict.Danger("暗杀违法丑闻，破坏清廉法治线");
 
-        // 2. Constitutional Drafting live instructions (even if omitted from choice_effects.json!)
+        // 1.5. Turn 1 Election Campaign Promises (PagedDecisionPanel — matches Lua vars + EN/ZH fallback)
+        bool isPanelKey = !string.IsNullOrEmpty(scan.NodeId) && !scan.NodeId.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+        if (scan.SetsBool("BaseGame.Policy_Economy_PromoteMarket", true)
+            || scan.SetsBoolContaining("Promise_Economy_Market", true)
+            || scan.SetsBool("BaseGame.Turn01_EnT_Economy_Market", true)
+            || (isPanelKey && (text.Contains("促进市场经济") || text.IndexOf("Market Economy", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Promote a Market", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Rec("配合莱斯皮亚结盟与经济大复苏");
+        if (scan.SetsBool("BaseGame.Policy_Economy_PromotePlanned", true)
+            || scan.SetsBoolContaining("Promise_Economy_Planned", true)
+            || scan.SetsBool("BaseGame.Turn01_EnT_Economy_Planned", true)
+            || (isPanelKey && (text.Contains("促进计划经济") || text.IndexOf("Planned Economy", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Promote a Planned", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Warn("计划经济会阻碍莱斯皮亚结盟");
+        if (scan.SetsBool("BaseGame.Policy_Diplomacy_Neutrality", true)
+            || scan.SetsBoolContaining("Promise_Diplomacy_Neutral", true)
+            || (isPanelKey && (text.Contains("保持中立") || text.Contains("不结盟") || text.IndexOf("Keep Sordland neutral", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Maintain neutrality", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Stay Neutral", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Rec("卫国战线最稳：不入ATO/CSP避开核战");
+        if (scan.SetsBoolContaining("Promise_Diplomacy_West", true)
+            || (isPanelKey && (text.Contains("向西方靠拢") || text.Contains("西方阵营") || text.IndexOf("Align with the West", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Western Bloc", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Good("偏西方备选（切记后期绝不入ATO）");
+        if (scan.SetsBool("BaseGame.Promise_Diplomacy_East", true)
+            || scan.SetsBoolContaining("Promise_Diplomacy_East", true)
+            || (isPanelKey && (text.Contains("向东方靠拢") || text.Contains("东方阵营") || text.IndexOf("Align with the East", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Eastern Bloc", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Warn("亲东方会阻碍莱斯皮亚结盟");
+        if (scan.SetsBool("BaseGame.Promise_Immigration_Relaxed", true)
+            || scan.SetsBool("BaseGame.Policy_Diplomacy_RelaxedImmigration", true)
+            || (isPanelKey && (text.Contains("放宽移民") || text.Contains("宽松移民") || text.Contains("保持宽松") || text.IndexOf("Relaxed Immigration", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Keep Immigration Relaxed", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Rec("提振经济并利好阿格诺利亚盟约");
+        if (scan.SetsBool("BaseGame.Promise_Immigration_Tighten", true)
+            || scan.SetsBool("BaseGame.Policy_Diplomacy_TightenedImmigration", true)
+            || (isPanelKey && (text.Contains("收紧移民") || text.Contains("限制移民") || text.IndexOf("Tighten Immigration", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Tightened Immigration", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Warn("收紧移民伤经济且惹怒阿格诺利亚");
+        if (scan.SetsBoolContaining("Promise_TermFocus_Military", true)
+            || (isPanelKey && (scan.NodeId.IndexOf("Focus", StringComparison.OrdinalIgnoreCase) >= 0 || scan.NodeId.IndexOf("Promise", StringComparison.OrdinalIgnoreCase) >= 0) && (text.Contains("军队") || text.Contains("军方") || text.IndexOf("Military", StringComparison.OrdinalIgnoreCase) >= 0)))
+            return GuideVerdict.Rec("呼应卫国战争，扩充军费100%兑现承诺");
+        if (scan.SetsBool("BaseGame.Promise_TermFocus_Health", true)
+            || scan.SetsBoolContaining("Promise_TermFocus_Health", true)
+            || scan.SetsBoolContaining("Promise_TermFocus_Education", true)
+            || scan.SetsBoolContaining("Promise_TermFocus_Law", true)
+            || scan.SetsBoolContaining("Promise_TermFocus_Security", true))
+            return GuideVerdict.Good("有预算兜底，扩资四部门均可兑现承诺");
+
+        // 2. Constitutional Drafting live instructions (PagedDecisionPanel & dialogues)
         if (scan.SetsBool("BaseGame.Reform_Law_Veto_Limited", true))
             return GuideVerdict.Rec("修宪推荐：议会2/3可推翻否决");
+        if (scan.SetsBool("BaseGame.Reform_Law_Veto_Removed", true))
+            return GuideVerdict.Good("完全取消否决也可，2/3推翻更稳");
+        if (scan.SetsBool("BaseGame.Reform_Law_Veto_Default", true) || scan.SetsBool("BaseGame.Reform_Law_Veto_Loophole", true))
+            return GuideVerdict.Warn("保留绝对否决难获改革派支持");
         if (scan.SetsBool("BaseGame.Reform_Law_Impeachment_Assembly", true))
             return GuideVerdict.Rec("修宪推荐：议会与高院共同弹劾");
+        if (scan.SetsBool("BaseGame.Reform_Law_Impeachment_Removed", true) || scan.SetsBool("BaseGame.Reform_Law_Impeachment_Harder", true))
+            return GuideVerdict.Warn("削弱总统弹劾机制偏离民主线");
+        if (scan.SetsBool("BaseGame.Reform_Law_Impeachment_Default", true))
+            return GuideVerdict.Warn("保留高院独自弹劾不利民主改革");
         if (scan.SetsBool("BaseGame.Reform_Law_Ministers_ConfidenceVote", true))
             return GuideVerdict.Rec("修宪推荐：部长需议会信任投票");
+        if (scan.SetsBool("BaseGame.Reform_Law_Ministers_Assembly", true))
+            return GuideVerdict.Good("议会直接任命，高度民主备选");
+        if (scan.SetsBool("BaseGame.Reform_Law_Ministers_Default", true))
+            return GuideVerdict.Warn("未改革部长任命机制，民主力度偏弱");
         if (scan.SetsBool("BaseGame.Reform_Law_Threshold_8", true))
             return GuideVerdict.Rec("修宪推荐：8%门槛，兼顾保守派与改革派");
+        if (scan.SetsBool("BaseGame.Reform_Law_Threshold_Default", true))
+            return GuideVerdict.Good("维持10%也可稳住保守派格洛丽亚");
+        if (scan.SetsBool("BaseGame.Reform_Law_Threshold_3", true))
+            return GuideVerdict.Warn("3%门槛易激怒格洛丽亚导致保守派跑票");
         if (scan.SetsBool("BaseGame.Reform_Law_Threshold_15", true))
-            return GuideVerdict.Danger("提高门槛偏离民主线");
+            return GuideVerdict.Danger("提高门槛至15%严重偏离民主线");
         if (scan.SetsBool("BaseGame.Reform_Law_Decrees_Default", true))
             return GuideVerdict.Rec("修宪推荐：维持现行总统令权限");
+        if (scan.SetsBool("BaseGame.Reform_Law_Decrees_Weaker", true))
+            return GuideVerdict.Good("需授权法，极受改革派欢迎");
+        if (scan.SetsBool("BaseGame.Reform_Law_Decrees_Removed", true))
+            return GuideVerdict.Warn("废除总统令会失去后期好用法令");
         if (scan.SetsBool("BaseGame.Reform_Law_Decrees_Stronger", true))
-            return GuideVerdict.Warn("扩权易引爆保守派与改革派反对");
+            return GuideVerdict.Danger("扩权易引爆保守派与改革派双重反对");
         if (scan.SetsBool("BaseGame.Reform_Law_TermLimits_2", true))
             return GuideVerdict.Rec("修宪推荐：两届任期限制");
+        if (scan.SetsBool("BaseGame.Reform_Law_TermLimits_Default", true))
+            return GuideVerdict.Warn("不限任期难获改革派支持");
         if (scan.SetsBool("BaseGame.Reform_Law_Judges_Impeachment_Assembly", true))
             return GuideVerdict.Rec("修宪推荐：议会可弹劾腐败大法官");
+        if (scan.SetsBool("BaseGame.Reform_Law_Judges_Impeachment_President", true))
+            return GuideVerdict.Danger("总统单方面罢免法官属独裁条款");
+        if (scan.SetsBool("BaseGame.Reform_Law_Judges_Impeachment_Default", true))
+            return GuideVerdict.Warn("保留豁免权将无法弹劾腐败大法官霍克");
         if (scan.SetsBool("BaseGame.Reform_Law_Honorary_Default", true))
-            return GuideVerdict.Good("保留荣誉议员最易稳住格洛丽亚");
+            return GuideVerdict.Rec("保留荣誉议员，最稳妥保住格洛丽亚修宪票");
         if (scan.SetsBool("BaseGame.Reform_Law_Honorary_NoImmunity", true))
-            return GuideVerdict.Good("取消豁免权可依法审判索尔");
+            return GuideVerdict.Good("取消豁免权可依法审判索尔（微降保守票）");
+        if (scan.SetsBool("BaseGame.Reform_Law_Honorary_Abolished", true))
+            return GuideVerdict.Warn("彻底废除荣誉议员会激怒格洛丽亚");
+        if (scan.SetsBool("BaseGame.Reform_Law_Honorary_Presidents", true))
+            return GuideVerdict.Warn("授予历任总统偏离民主线");
 
         // 3. War Room live detection (calling allies & rushing Thornbourgh in Phase 2!)
         if (scan.SetsBool("BaseGame.Rumburg_AlliesCalledToWar", true))
