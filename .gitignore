@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+*.dll
+*.pdb
+*.log
+*.zip
+.vs/
+.vscode/
+.superpowers/
+*.user
+*.suo
