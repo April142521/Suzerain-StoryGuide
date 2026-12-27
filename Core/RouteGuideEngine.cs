@@ -9,18 +9,23 @@ public enum VerdictTier
     Good,
     Recommended,
     Caution,
-    Danger
+    Danger,
+    StatPositive,
+    StatTradeoff,
+    StatNegative
 }
 
 public readonly struct GuideVerdict
 {
     public readonly VerdictTier Tier;
     public readonly string Reason;
+    public readonly bool IsStatHint;
 
-    public GuideVerdict(VerdictTier tier, string reason)
+    public GuideVerdict(VerdictTier tier, string reason, bool isStatHint = false)
     {
         Tier = tier;
         Reason = reason ?? "";
+        IsStatHint = isStatHint;
     }
 
     public bool HasBadge => Tier != VerdictTier.None;
@@ -30,6 +35,9 @@ public readonly struct GuideVerdict
     public static GuideVerdict Good(string reason) => new GuideVerdict(VerdictTier.Good, reason);
     public static GuideVerdict Warn(string reason) => new GuideVerdict(VerdictTier.Caution, reason);
     public static GuideVerdict Danger(string reason) => new GuideVerdict(VerdictTier.Danger, reason);
+    public static GuideVerdict StatPos(string reason) => new GuideVerdict(VerdictTier.StatPositive, reason, isStatHint: true);
+    public static GuideVerdict StatMix(string reason) => new GuideVerdict(VerdictTier.StatTradeoff, reason, isStatHint: true);
+    public static GuideVerdict StatNeg(string reason) => new GuideVerdict(VerdictTier.StatNegative, reason, isStatHint: true);
 
     public (string fullPrefix, string iconOnlyPrefix) FormatPrefixes()
     {
@@ -54,6 +62,18 @@ public readonly struct GuideVerdict
             case VerdictTier.Danger:
                 color = "#ff6b6b";
                 label = "避坑";
+                break;
+            case VerdictTier.StatPositive:
+                color = "#8ce99a";
+                label = "利好";
+                break;
+            case VerdictTier.StatTradeoff:
+                color = "#74c0fc";
+                label = "权衡";
+                break;
+            case VerdictTier.StatNegative:
+                color = "#ffa94d";
+                label = "扣分";
                 break;
             default:
                 return (null, null);
@@ -102,12 +122,16 @@ internal static class RouteGuideEngine
             }
         }
 
+        GuideVerdict dyn = GuideVerdict.None;
         if (camp == ActiveCampaign.Sordland)
-            return SordlandRouteRules.ClassifyDynamic(scan, menuText);
-        if (camp == ActiveCampaign.Rizia)
-            return RiziaRouteRules.ClassifyDynamic(scan, menuText);
+            dyn = SordlandRouteRules.ClassifyDynamic(scan, menuText);
+        else if (camp == ActiveCampaign.Rizia)
+            dyn = RiziaRouteRules.ClassifyDynamic(scan, menuText);
 
-        return GuideVerdict.None;
+        if (dyn.HasBadge) return dyn;
+
+        // 3. Smart Stat Awareness fallback (non-spoilery [利好]/[权衡]/[扣分] for significant stat swings)
+        return SmartStatAdvisor.Evaluate(camp, scan);
     }
 
     internal static GuideVerdict EvaluatePanelOption(string key, string instruction, string optionText)
@@ -131,9 +155,12 @@ internal static class RouteGuideEngine
             else if (scan.Mutations[0].Var.StartsWith("RiziaDLC.", StringComparison.Ordinal)) camp = ActiveCampaign.Rizia;
         }
 
-        if (camp == ActiveCampaign.Sordland) return SordlandRouteRules.ClassifyDynamic(scan, optionText);
-        if (camp == ActiveCampaign.Rizia) return RiziaRouteRules.ClassifyDynamic(scan, optionText);
-        return GuideVerdict.None;
+        GuideVerdict dyn = GuideVerdict.None;
+        if (camp == ActiveCampaign.Sordland) dyn = SordlandRouteRules.ClassifyDynamic(scan, optionText);
+        else if (camp == ActiveCampaign.Rizia) dyn = RiziaRouteRules.ClassifyDynamic(scan, optionText);
+
+        if (dyn.HasBadge) return dyn;
+        return SmartStatAdvisor.Evaluate(camp, scan);
     }
 
     internal static (string fullBanner, string iconOnlyBanner) EvaluateBill(string billKey)

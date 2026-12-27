@@ -146,6 +146,7 @@ internal static class FlowGraphScanner
                     }
                     ReadImmediateArray(obj["immediate"] as JArray, scan.Mutations);
                     ReadImmediateArray(obj["hidden"] as JArray, scan.Mutations);
+                    ReadImmediateArray(obj["chain"] as JArray, scan.Mutations);
                     if (obj["vote"] is JArray votes)
                     {
                         foreach (JToken vt in votes)

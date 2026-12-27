@@ -263,7 +263,7 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
         string[] logs = AntiRegretGuard.GetRecentLogs();
         int shownLogs = Math.Min(logs.Length, 5);
 
-        float contentHeight = 220f
+        float contentHeight = 258f
             + (camp == ActiveCampaign.Sordland || camp == ActiveCampaign.Rizia ? 96f : 36f)
             + (milestones.Count > 0 ? 34f + milestones.Count * 22f : 32f)
             + 52f
@@ -312,6 +312,16 @@ public sealed class GuideRuntimeBehaviour : MonoBehaviour
             reasonOn ? onBg : offBg, reasonOn ? onHover : offHover, reasonOn ? onBorder : offBorder))
         {
             StoryGuidePlugin.ToggleShowReasonLive();
+        }
+        y += 35f;
+
+        bool statHintsOn = StoryGuidePlugin.IsSmartStatHintsEnabled();
+        if (DrawPillButton(new Rect(0f, y, innerW, 30f),
+            $"智能数值感知（利好/权衡/扣分）：{(statHintsOn ? "已开启（推荐）" : "已关闭（仅主线）")}",
+            statHintsOn ? _btnOnStyle : _btnOffStyle,
+            statHintsOn ? onBg : offBg, statHintsOn ? onHover : offHover, statHintsOn ? onBorder : offBorder))
+        {
+            StoryGuidePlugin.ToggleSmartStatHintsLive();
         }
         y += 35f;
 

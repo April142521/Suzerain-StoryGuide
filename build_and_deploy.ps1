@@ -56,7 +56,7 @@ if ($PackZip) {
     } else {
         $targetArchiveDir = $ArchivesDir.Path
     }
-    $zipPath = Join-Path $targetArchiveDir "SuzerainStoryGuide-v1.0.3.zip"
+    $zipPath = Join-Path $targetArchiveDir "SuzerainStoryGuide-v1.1.0.zip"
     if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
     Compress-Archive -Path (Join-Path $DistDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
     Write-Host "Packaged: $zipPath" -ForegroundColor Green

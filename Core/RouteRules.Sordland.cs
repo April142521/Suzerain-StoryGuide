@@ -35,6 +35,13 @@ internal static class SordlandRouteRules
         ["0x010000000002EEA3"] = GuideVerdict.Rec("L-1高铁协同工业与莱斯皮亚"),
         ["0x010000000002EE9B"] = GuideVerdict.Good("H-3公路备选，但L-1协同更强"),
         ["0x010000000002FA90"] = GuideVerdict.Warn("反民主，勿操控媒体"),
+        ["0x010000000000BAEA"] = GuideVerdict.Good("拒绝寡头媒体交易，保持清廉无弹劾隐患"),
+        ["0x0100000000027888"] = GuideVerdict.Good("拒绝寡头媒体交易，保持清廉无弹劾隐患"),
+        ["0x010000000000BAF3"] = GuideVerdict.Warn("媒体腐败交易：大加民意但有弹劾丑闻风险"),
+        ["0x0100000000075778"] = GuideVerdict.Danger("收受寡头贿赂属严重腐败，易引爆弹劾"),
+        ["0x010000060000157C"] = GuideVerdict.Danger("收受寡头巨额贿赂属严重腐败，易引爆弹劾"),
+        ["0x0100001700000D37"] = GuideVerdict.Danger("非法暗杀寡头属严重丑闻，违背清廉法治线"),
+        ["0x0100001700000D3D"] = GuideVerdict.Danger("非法暗杀寡头属严重丑闻，违背清廉法治线"),
         ["0x0100000E00000061"] = GuideVerdict.Rec("支持莫妮卡，家庭和睦"),
         ["0x0100000E00000053"] = GuideVerdict.Warn("惹怒妻子"),
         ["0x0100000E0000005A"] = GuideVerdict.Warn("惹怒妻子"),
@@ -288,8 +295,35 @@ internal static class SordlandRouteRules
         if (scan.SetsBool("BaseGame.Turn07_SecretState_Kill_FrensRicter", true)
             || scan.SetsBool("BaseGame.Turn07_SecretState_Kill_KesaroKibener", true)
             || scan.SetsBool("BaseGame.Turn07_SecretState_Kill_OrsoHawker", true)
-            || scan.SetsBool("BaseGame.Killed_MarcelKoronti", true))
+            || scan.SetsBool("BaseGame.Killed_MarcelKoronti", true)
+            || scan.SetsBool("BaseGame.Turn09_A_Investigation_Oligarchs_Kill_Tusk", true)
+            || scan.SetsBool("BaseGame.Turn08_SecondScandal_SecretState_Kill_Livia", true)
+            || scan.SetsBool("BaseGame.Turn08_SecondScandal_SecretState_Kill_Petr", true))
             return GuideVerdict.Danger("暗杀违法丑闻，破坏清廉法治线");
+
+        // 1.2. Corruption, Bribery & Scandal Deals (clean democratic path protection)
+        if (scan.SetsBool("BaseGame.Accepted_MediaDeal", true))
+            return GuideVerdict.Warn("媒体腐败交易：大加民意但有弹劾丑闻风险");
+        if (scan.SetsBool("BaseGame.Relations_Albin_Bribed", true)
+            || scan.SetsBool("BaseGame.Relations_Frens_Bribed", true))
+            return GuideVerdict.Danger("行贿议员属严重腐败，易引爆议会弹劾");
+        if (scan.SetsBool("BaseGame.Relations_Albin_PromisedVP", true))
+            return GuideVerdict.Warn("许诺副总统换票，爽约将遭反水");
+        if (scan.SetsBool("BaseGame.Turn07_A_Marcel_OwnershipDeal", true)
+            || scan.SetsBool("BaseGame.Turn07_GrantedShares_MarcelKoronti", true)
+            || scan.SetsBool("BaseGame.Turn07_GrantedShares_WalterTusk", true)
+            || scan.SetsBool("BaseGame.Turn07_GrantedShares_WalterAndMarcelEqually", true))
+            return GuideVerdict.Danger("内幕交易向寡头分股属严重腐败，切忌！");
+        if (scan.SetsBool("BaseGame.Turn08_SnO_EstordRaid_MarcelTippedOff", true)
+            || scan.SetsBool("BaseGame.Turn08_SnO_KorontiInvestigationStopped", true))
+            return GuideVerdict.Danger("包庇寡头通风报信，严重破坏清廉线");
+        if (scan.SetsBool("BaseGame.LeakedScandal_Franc_StateUniversity", true))
+            return GuideVerdict.Warn("走后门送儿子进国立大学会爆裙带丑闻");
+        if (scan.SetsBool("BaseGame.Autocrat_YoungSords_NFP_Deal", true))
+            return GuideVerdict.Danger("勾结极右翼组织，破坏民主与民族和解");
+        if (scan.SetsBool("BaseGame.Turn08_SecondScandal_DenyEverything", true)
+            || scan.SetsBool("BaseGame.Turn08_SecondScandal_BlamePetrForLeak", true))
+            return GuideVerdict.Warn("推卸隐瞒易激化间谍丑闻，坦诚共担最稳");
 
         // 1.5. Turn 1 Election Campaign Promises (PagedDecisionPanel — matches Lua vars + EN/ZH fallback)
         bool isPanelKey = !string.IsNullOrEmpty(scan.NodeId) && !scan.NodeId.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
